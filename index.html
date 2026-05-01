@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPT Image Prompt Studio</title>
+    <meta name="description" content="Craft perfect prompts for GPT-Image-2 (ChatGPT Images 2.0). Interactive prompt builder with viral templates, live preview, and expert tips for the #1 AI image model.">
+    <style>
+        :root {
+            --bg-primary: #0a0a1a;
+            --bg-card: rgba(255, 255, 255, 0.04);
+            --bg-input: rgba(255, 255, 255, 0.08);
+            --border: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(78, 205, 196, 0.4);
+            --cyan: #4ecdc4;
+            --purple: #9c88ff;
+            --pink: #ff6b9d;
+            --yellow: #ffd93d;
+            --red: #ff6b6b;
+            --green: #6bcf7f;
+            --orange: #e17055;
+            --text: #e8e8e8;
+            --text-dim: #888;
+            --gradient-main: linear-gradient(135deg, #4ecdc4, #9c88ff, #ff6b9d);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Animated background particles */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(78, 205, 196, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(156, 136, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(255, 107, 157, 0.06) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 36px;
+            padding: 30px 0 20px;
+        }
+
+        .title {
+            font-size: clamp(2em, 5vw, 3.2em);
+            font-weight: 800;
+            background: var(--gradient-main);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradMove 4s ease-in-out infinite;
+            letter-spacing: -0.02em;
+        }
+
+        @keyframes gradMove {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            color: var(--text-dim);
+            margin: 8px 0 16px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, rgba(156, 136, 255, 0.2), rgba(78, 205, 196, 0.2));
+            border: 1px solid rgba(156, 136, 255, 0.3);
+            color: var(--cyan);
+            padding: 6px 16px;
+            border-radius: 100px;
+            font-size: 0.85em;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .badge-dot {
+            width: 8px; height: 8px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        /* Main Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            grid-template-areas:
+                "builder preview"
+                "templates templates"
+                "output output"
+                "tips tips";
+        }
+
+        @media (max-width: 860px) {
+            .grid {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "builder"
+                    "preview"
+                    "templates"
+                    "output"
+                    "tips";
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--border-hover);
+            box-shadow: 0 8px 32px rgba(78, 205, 196, 0.06);
+        }
+
+        .card-builder { grid-area: builder; }
+        .card-preview { grid-area: preview; }
+        .card-templates { grid-area: templates; }
+        .card-output { grid-area: output; }
+        .card-tips { grid-area: tips; }
+
+        h2 {
+            color: var(--cyan);
+            font-size: 1.25em;
+            font-weight: 700;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        h2 .icon { font-size: 1.1em; }
+
+        /* Form Elements */
+        .field { margin-bottom: 14px; }
+
+        label {
+            display: block;
+            font-size: 0.8em;
+            font-weight: 600;
+            color: var(--purple);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 5px;
+        }
+
+        input[type="text"], select, textarea {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 0.95em;
+            font-family: inherit;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input[type="text"]:focus, select:focus, textarea:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.1);
+            outline: none;
+        }
+
+        select { cursor: pointer; }
+        select option { background: #1a1a2e; color: var(--text); }
+
+        textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        /* Toggles */
+        .toggles { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+
+        .toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .toggle input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 40px; height: 22px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 11px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .toggle input[type="checkbox"]::after {
+            content: '';
+            position: absolute;
+            top: 3px; left: 3px;
+            width: 16px; height: 16px;
+            background: var(--text-dim);
+            border-radius: 50%;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .toggle input[type="checkbox"]:checked {
+            background: rgba(78, 205, 196, 0.3);
+        }
+
+        .toggle input[type="checkbox"]:checked::after {
+            transform: translateX(18px);
+            background: var(--cyan);
+        }
+
+        .toggle span { color: var(--text-dim); }
+
+        /* Live Preview */
+        .preview-box {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            padding: 16px;
+            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+            font-size: 0.88em;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            word-break: break-word;
+            min-height: 280px;
+            max-height: 420px;
+            overflow-y: auto;
+        }
+
+        .preview-box::-webkit-scrollbar { width: 4px; }
+        .preview-box::-webkit-scrollbar-track { background: transparent; }
+        .preview-box::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+
+        .p-subject { color: var(--cyan); font-weight: 600; }
+        .p-style { color: var(--purple); font-weight: 600; }
+        .p-mood { color: var(--yellow); font-weight: 600; }
+        .p-lighting { color: var(--red); font-weight: 600; }
+        .p-comp { color: var(--green); font-weight: 600; }
+        .p-palette { color: #a29bfe; font-weight: 600; }
+        .p-details { color: var(--pink); font-weight: 600; }
+        .p-mode { color: var(--orange); font-weight: 700; }
+        .p-label { color: var(--text-dim); font-weight: 400; }
+        .p-empty { color: rgba(255,255,255,0.2); font-style: italic; }
+
+        /* Templates */
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .template-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 14px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .template-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: var(--gradient-main);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .template-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        .template-card:hover::before { opacity: 1; }
+
+        .template-card.active {
+            border-color: var(--cyan);
+            background: rgba(78, 205, 196, 0.06);
+        }
+
+        .template-card.active::before { opacity: 1; }
+
+        .template-emoji {
+            font-size: 1.8em;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .template-name {
+            font-weight: 700;
+            font-size: 0.85em;
+            margin-bottom: 3px;
+        }
+
+        .template-desc {
+            font-size: 0.75em;
+            color: var(--text-dim);
+            line-height: 1.4;
+        }
+
+        /* Output Panel */
+        .output-area {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            padding: 16px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.88em;
+            line-height: 1.7;
+            min-height: 100px;
+            max-height: 200px;
+            overflow-y: auto;
+            word-break: break-word;
+            white-space: pre-wrap;
+            margin-bottom: 16px;
+        }
+
+        .stats-bar {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .stat {
+            font-size: 0.82em;
+            color: var(--text-dim);
+            font-weight: 500;
+        }
+
+        .stat strong { color: var(--text); }
+
+        .quality-bar {
+            flex: 1;
+            min-width: 120px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .quality-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.4s ease, background 0.4s ease;
+            background: var(--gradient-main);
+        }
+
+        .suggestions {
+            font-size: 0.85em;
+            color: var(--yellow);
+            margin-bottom: 12px;
+            min-height: 20px;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--purple), var(--cyan));
+            color: #fff;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 10px;
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            font-family: inherit;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(78, 205, 196, 0.25);
+        }
+
+        button:active { transform: translateY(0); }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: none;
+        }
+
+        /* Tips */
+        .tips-toggle {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .tips-toggle .arrow {
+            display: inline-block;
+            transition: transform 0.3s ease;
+            font-size: 0.8em;
+            margin-left: 4px;
+        }
+
+        .tips-toggle.open .arrow { transform: rotate(180deg); }
+
+        .tips-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+
+        .tips-body.open { max-height: 800px; }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .tip-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .tip-item strong {
+            display: block;
+            color: var(--cyan);
+            font-size: 0.9em;
+            margin-bottom: 6px;
+        }
+
+        .tip-item p {
+            font-size: 0.85em;
+            color: var(--text-dim);
+            line-height: 1.5;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 0 20px;
+            color: var(--text-dim);
+            font-size: 0.8em;
+        }
+
+        footer a {
+            color: var(--cyan);
+            text-decoration: none;
+        }
+
+        footer a:hover { text-decoration: underline; }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .templates-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .stats-bar { gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="title">GPT Image Prompt Studio</h1>
+            <p class="subtitle">Craft perfect prompts for the #1 AI image model (ELO 1512)</p>
+            <span class="badge"><span class="badge-dot"></span> GPT-Image-2 Ready</span>
+        </header>
+
+        <div class="grid">
+            <!-- Builder -->
+            <div class="card card-builder">
+                <h2><span class="icon">🎛️</span> Prompt Builder</h2>
+
+                <div class="field">
+                    <label for="subject">Subject *</label>
+                    <input type="text" id="subject" placeholder="e.g., a futuristic cityscape at sunset">
+                </div>
+
+                <div class="field">
+                    <label for="style">Style</label>
+                    <select id="style">
+                        <option value="">Select Style</option>
+                        <option value="Photorealistic">Photorealistic</option>
+                        <option value="Anime">Anime</option>
+                        <option value="3D Render">3D Render</option>
+                        <option value="Watercolor">Watercolor</option>
+                        <option value="Pixel Art">Pixel Art</option>
+                        <option value="Oil Painting">Oil Painting</option>
+                        <option value="Pop Art">Pop Art</option>
+                        <option value="Minimalist">Minimalist</option>
+                        <option value="Retro/Vintage">Retro / Vintage</option>
+                        <option value="Cyberpunk">Cyberpunk</option>
+                        <option value="Isometric">Isometric</option>
+                        <option value="Sketch">Sketch / Line Art</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="mood">Mood</label>
+                    <select id="mood">
+                        <option value="">Select Mood</option>
+                        <option>Dramatic</option>
+                        <option>Peaceful</option>
+                        <option>Energetic</option>
+                        <option>Mysterious</option>
+                        <option>Playful</option>
+                        <option>Dark</option>
+                        <option>Ethereal</option>
+                        <option>Romantic</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="lighting">Lighting</label>
+                    <select id="lighting">
+                        <option value="">Select Lighting</option>
+                        <option>Natural</option>
+                        <option>Studio</option>
+                        <option>Neon</option>
+                        <option>Golden Hour</option>
+                        <option>Cinematic</option>
+                        <option>High Key</option>
+                        <option>Low Key</option>
+                        <option>Dramatic Side</option>
+                        <option>Bioluminescent</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="composition">Composition</label>
+                    <select id="composition">
+                        <option value="">Select Composition</option>
+                        <option>Portrait</option>
+                        <option>Landscape</option>
+                        <option>Square</option>
+                        <option>Wide</option>
+                        <option>Close-up</option>
+                        <option>Bird's Eye</option>
+                        <option>Dutch Angle</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="palette">Color Palette</label>
+                    <select id="palette">
+                        <option value="">Select Palette</option>
+                        <option>Vibrant</option>
+                        <option>Muted</option>
+                        <option>Monochrome</option>
+                        <option>Pastel</option>
+                        <option>Neon</option>
+                        <option>Earth Tones</option>
+                        <option>Sepia</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="details">Custom Details</label>
+                    <textarea id="details" placeholder="Add specific objects, actions, text to include, camera angle, etc."></textarea>
+                </div>
+
+                <div class="toggles">
+                    <label class="toggle">
+                        <input type="checkbox" id="thinking">
+                        <span>🧠 Thinking Mode <small style="color:#666">(for complex scenes)</small></span>
+                    </label>
+                    <label class="toggle">
+                        <input type="checkbox" id="textRender">
+                        <span>✏️ Text in Image <small style="color:#666">(multilingual rendering)</small></span>
+                    </label>
+                    <label class="toggle">
+                        <input type="checkbox" id="highRes">
+                        <span>📐 2K Resolution <small style="color:#666">(high detail output)</small></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Preview -->
+            <div class="card card-preview">
+                <h2><span class="icon">👁️</span> Live Preview</h2>
+                <div class="preview-box" id="preview"><span class="p-empty">Start typing or pick a template...</span></div>
+            </div>
+
+            <!-- Templates -->
+            <div class="card card-templates">
+                <h2><span class="icon">🎨</span> Viral Templates</h2>
+                <div class="templates-grid" id="templates-grid">
+                    <!-- Generated by JS -->
+                </div>
+            </div>
+
+            <!-- Output -->
+            <div class="card card-output">
+                <h2><span class="icon">📋</span> Generated Prompt</h2>
+                <div class="output-area" id="output"><span class="p-empty">Your prompt will appear here...</span></div>
+                <div class="stats-bar">
+                    <span class="stat">Words: <strong id="wordCount">0</strong></span>
+                    <span class="stat">Chars: <strong id="charCount">0</strong></span>
+                    <div class="quality-bar"><div class="quality-fill" id="qualityFill" style="width:0%"></div></div>
+                    <span class="stat">Quality: <strong id="qualityScore">0%</strong></span>
+                </div>
+                <div class="suggestions" id="suggestions"></div>
+                <div class="btn-row">
+                    <button id="copyBtn">📋 Copy Prompt</button>
+                    <button class="btn-secondary" id="resetBtn">↺ Reset</button>
+                </div>
+            </div>
+
+            <!-- Tips -->
+            <div class="card card-tips">
+                <h2 class="tips-toggle" id="tipsToggle"><span class="icon">💡</span> GPT-Image-2 Pro Tips <span class="arrow">▼</span></h2>
+                <div class="tips-body" id="tipsBody">
+                    <div class="tips-grid">
+                        <div class="tip-item">
+                            <strong>📝 Text Rendering</strong>
+                            <p>GPT-Image-2 handles text remarkably well. Specify the exact text, font style, and placement. Use quotes: include the word "HELLO" in bold sans-serif at the top.</p>
+                        </div>
+                        <div class="tip-item">
+                            <strong>🧠 Thinking Mode</strong>
+                            <p>For complex scenes with multiple elements, enable thinking mode. It lets the model plan composition before generating. Best for posters, mockups, and detailed scenes.</p>
+                        </div>
+                        <div class="tip-item">
+                            <strong>📐 Resolution</strong>
+                            <p>Include "2K resolution", "high detail", or "8K" in your prompt for maximum quality. The model supports up to 2048px output natively.</p>
+                        </div>
+                        <div class="tip-item">
+                            <strong>🎯 Be Specific</strong>
+                            <p>"A cat" → meh. "A fluffy Maine Coon cat wearing tiny reading glasses, sitting on a stack of vintage books, warm afternoon light" → chef's kiss. Detail wins.</p>
+                        </div>
+                        <div class="tip-item">
+                            <strong>🖼️ Style Mixing</strong>
+                            <p>Combine styles for unique results: "cyberpunk watercolor" or "anime oil painting". GPT-Image-2 handles style fusion better than any previous model.</p>
+                        </div>
+                        <div class="tip-item">
+                            <strong>⚡ Viral Formats</strong>
+                            <p>Action figures, game covers, and movie posters are trending hard. The key: specify packaging details, logos, and text placement for realistic mockups.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            Built for the <a href="https://chatimg.ai/blog/gpt-image-2" target="_blank">GPT-Image-2</a> era ·
+            <a href="https://github.com/Samdevrel/gpt-image-prompt-studio" target="_blank">Source on GitHub</a> ·
+            Part of <a href="https://samdevrel.com">Sam's DevRel Portfolio</a>
+        </footer>
+    </div>
+
+    <script>
+        // Elements
+        const subjectEl = document.getElementById('subject');
+        const styleEl = document.getElementById('style');
+        const moodEl = document.getElementById('mood');
+        const lightingEl = document.getElementById('lighting');
+        const compositionEl = document.getElementById('composition');
+        const paletteEl = document.getElementById('palette');
+        const detailsEl = document.getElementById('details');
+        const thinkingEl = document.getElementById('thinking');
+        const textRenderEl = document.getElementById('textRender');
+        const highResEl = document.getElementById('highRes');
+        const previewEl = document.getElementById('preview');
+        const outputEl = document.getElementById('output');
+        const wordCountEl = document.getElementById('wordCount');
+        const charCountEl = document.getElementById('charCount');
+        const qualityScoreEl = document.getElementById('qualityScore');
+        const qualityFill = document.getElementById('qualityFill');
+        const suggestionsEl = document.getElementById('suggestions');
+        const copyBtn = document.getElementById('copyBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const tipsToggle = document.getElementById('tipsToggle');
+        const tipsBody = document.getElementById('tipsBody');
+        const templatesGrid = document.getElementById('templates-grid');
+
+        // Templates
+        const templates = [
+            {
+                id: 'action',
+                emoji: '🦸',
+                name: 'Action Figure',
+                desc: 'Custom toy figures in retail packaging',
+                subject: 'a custom action figure of a cyberpunk hacker character',
+                style: '3D Render',
+                mood: 'Energetic',
+                lighting: 'Studio',
+                composition: 'Close-up',
+                palette: 'Vibrant',
+                details: 'in detailed retail blister packaging with clear plastic window, brand logo "NEXGEN" at top, character name "BYTE" below, accessories visible beside the figure, product barcode in corner',
+                thinking: true,
+                textRender: true,
+                highRes: true
+            },
+            {
+                id: 'game',
+                emoji: '🎮',
+                name: 'Video Game Cover',
+                desc: 'Next-gen game box art',
+                subject: 'a video game cover for "ECLIPSE PROTOCOL" — a sci-fi action RPG',
+                style: 'Cyberpunk',
+                mood: 'Mysterious',
+                lighting: 'Neon',
+                composition: 'Portrait',
+                palette: 'Neon',
+                details: 'protagonist standing on a ruined space station overlooking a dying star, helmet visor reflecting nebula, title "ECLIPSE PROTOCOL" in metallic chrome font at top, "PS6 | XBOX | PC" logos at bottom, ESRB "T for Teen" rating badge',
+                thinking: true,
+                textRender: true,
+                highRes: true
+            },
+            {
+                id: 'selfie',
+                emoji: '🤳',
+                name: 'Structured Portrait',
+                desc: 'Professional AI headshot',
+                subject: 'a professional portrait photo of a creative director in their 30s',
+                style: 'Photorealistic',
+                mood: 'Peaceful',
+                lighting: 'Golden Hour',
+                composition: 'Portrait',
+                palette: 'Muted',
+                details: 'soft bokeh background of a modern office, natural skin texture, subtle smile, wearing a dark turtleneck, studio-quality headshot with shallow depth of field',
+                thinking: false,
+                textRender: false,
+                highRes: true
+            },
+            {
+                id: 'tiktok',
+                emoji: '📱',
+                name: 'TikTok Thumbnail',
+                desc: 'Eye-catching social media',
+                subject: 'a viral TikTok thumbnail about "AI tools you need right now"',
+                style: 'Pop Art',
+                mood: 'Energetic',
+                lighting: 'High Key',
+                composition: 'Square',
+                palette: 'Vibrant',
+                details: 'bold text "AI TOOLS" in massive block letters with drop shadow, person pointing excitedly at floating app icons, bright gradient background from pink to electric blue, arrow pointing at text, sparkles and fire emojis',
+                thinking: false,
+                textRender: true,
+                highRes: false
+            },
+            {
+                id: 'brand',
+                emoji: '💼',
+                name: 'Brand Identity Kit',
+                desc: 'Logo + business card mockup',
+                subject: 'a brand identity presentation for a coffee startup called "TERRA"',
+                style: 'Minimalist',
+                mood: 'Peaceful',
+                lighting: 'Studio',
+                composition: 'Wide',
+                palette: 'Earth Tones',
+                details: 'flat lay showing logo variations, business cards with clean sans-serif typography, coffee cup with brand mark, warm kraft paper background, brand name "TERRA" in elegant serif font, color swatches in browns and cream',
+                thinking: true,
+                textRender: true,
+                highRes: true
+            },
+            {
+                id: 'movie',
+                emoji: '🎬',
+                name: 'Movie Poster',
+                desc: 'Cinematic poster design',
+                subject: 'a movie poster for "THE LAST SIGNAL" — a thriller about deep space isolation',
+                style: 'Photorealistic',
+                mood: 'Dark',
+                lighting: 'Cinematic',
+                composition: 'Portrait',
+                palette: 'Monochrome',
+                details: 'lone astronaut silhouette against massive alien structure, tagline "SILENCE HAS A SOUND" in thin elegant font, credits block at bottom, distributed by "ASTRAL PICTURES", atmospheric fog and lens flare, dark teal and amber color grading',
+                thinking: true,
+                textRender: true,
+                highRes: true
+            },
+            {
+                id: 'product',
+                emoji: '📦',
+                name: 'Product Mockup',
+                desc: 'Clean product photography',
+                subject: 'a premium wireless headphone product shot',
+                style: 'Photorealistic',
+                mood: 'Peaceful',
+                lighting: 'Studio',
+                composition: 'Square',
+                palette: 'Muted',
+                details: 'floating at slight angle against seamless light gray background, soft shadow below, subtle reflection on surface, matte black finish with copper accents, professional product photography lighting setup',
+                thinking: false,
+                textRender: false,
+                highRes: true
+            },
+            {
+                id: 'meme',
+                emoji: '😂',
+                name: 'Meme Generator',
+                desc: 'Viral meme format',
+                subject: 'a drake hotline bling meme about coding with AI vs without',
+                style: 'Minimalist',
+                mood: 'Playful',
+                lighting: 'High Key',
+                composition: 'Square',
+                palette: 'Vibrant',
+                details: 'two-panel format, top panel shows disapproving gesture with text "WRITING CSS BY HAND", bottom panel shows pointing gesture with text "ASKING AI TO BUILD THE WHOLE APP", simple line art style with solid background colors',
+                thinking: false,
+                textRender: true,
+                highRes: false
+            }
+        ];
+
+        let activeTemplate = null;
+
+        // Render templates
+        templates.forEach(t => {
+            const card = document.createElement('div');
+            card.className = 'template-card';
+            card.dataset.id = t.id;
+            card.innerHTML = `<span class="template-emoji">${t.emoji}</span><div class="template-name">${t.name}</div><div class="template-desc">${t.desc}</div>`;
+            card.addEventListener('click', () => loadTemplate(t.id));
+            templatesGrid.appendChild(card);
+        });
+
+        function loadTemplate(id) {
+            const t = templates.find(x => x.id === id);
+            if (!t) return;
+
+            subjectEl.value = t.subject;
+            styleEl.value = t.style;
+            moodEl.value = t.mood;
+            lightingEl.value = t.lighting;
+            compositionEl.value = t.composition;
+            paletteEl.value = t.palette;
+            detailsEl.value = t.details;
+            thinkingEl.checked = t.thinking;
+            textRenderEl.checked = t.textRender;
+            highResEl.checked = t.highRes;
+
+            activeTemplate = id;
+            document.querySelectorAll('.template-card').forEach(c => {
+                c.classList.toggle('active', c.dataset.id === id);
+            });
+
+            update();
+        }
+
+        function getValues() {
+            return {
+                subject: subjectEl.value.trim(),
+                style: styleEl.value,
+                mood: moodEl.value,
+                lighting: lightingEl.value,
+                composition: compositionEl.value,
+                palette: paletteEl.value,
+                details: detailsEl.value.trim(),
+                thinking: thinkingEl.checked,
+                textRender: textRenderEl.checked,
+                highRes: highResEl.checked
+            };
+        }
+
+        function update() {
+            const v = getValues();
+
+            // Update preview
+            if (!v.subject && !v.style && !v.mood && !v.lighting && !v.composition && !v.palette && !v.details) {
+                previewEl.innerHTML = '<span class="p-empty">Start typing or pick a template...</span>';
+                outputEl.innerHTML = '<span class="p-empty">Your prompt will appear here...</span>';
+                updateStats('');
+                return;
+            }
+
+            let previewHTML = '';
+            if (v.subject) previewHTML += `<span class="p-label">Subject:</span> <span class="p-subject">${esc(v.subject)}</span>\n`;
+            if (v.style) previewHTML += `<span class="p-label">Style:</span> <span class="p-style">${v.style}</span>\n`;
+            if (v.mood) previewHTML += `<span class="p-label">Mood:</span> <span class="p-mood">${v.mood}</span>\n`;
+            if (v.lighting) previewHTML += `<span class="p-label">Lighting:</span> <span class="p-lighting">${v.lighting}</span>\n`;
+            if (v.composition) previewHTML += `<span class="p-label">Composition:</span> <span class="p-comp">${v.composition}</span>\n`;
+            if (v.palette) previewHTML += `<span class="p-label">Colors:</span> <span class="p-palette">${v.palette}</span>\n`;
+            if (v.details) previewHTML += `<span class="p-label">Details:</span> <span class="p-details">${esc(v.details)}</span>\n`;
+            if (v.thinking) previewHTML += `<span class="p-mode">🧠 Thinking Mode ON</span>\n`;
+            if (v.textRender) previewHTML += `<span class="p-mode">✏️ Text Rendering ON</span>\n`;
+            if (v.highRes) previewHTML += `<span class="p-mode">📐 2K Resolution ON</span>\n`;
+
+            previewEl.innerHTML = previewHTML;
+
+            // Generate output prompt
+            const prompt = generatePrompt(v);
+            outputEl.textContent = prompt;
+            updateStats(prompt);
+            updateSuggestions(v);
+        }
+
+        function generatePrompt(v) {
+            if (!v.subject) return 'Please enter a subject above...';
+
+            let parts = [];
+
+            // Opening
+            let opening = 'Create';
+            if (v.style) opening += ` a ${v.style.toLowerCase()}`;
+            opening += ` image of ${v.subject}`;
+            parts.push(opening);
+
+            // Atmosphere
+            let atmosphere = [];
+            if (v.mood) atmosphere.push(`a ${v.mood.toLowerCase()} mood`);
+            if (v.lighting) atmosphere.push(`${v.lighting.toLowerCase()} lighting`);
+            if (v.composition) atmosphere.push(`${v.composition.toLowerCase()} composition`);
+            if (v.palette) atmosphere.push(`${v.palette.toLowerCase()} color palette`);
+            if (atmosphere.length) parts.push('with ' + atmosphere.join(', '));
+
+            // Details
+            if (v.details) parts.push(v.details);
+
+            // Quality tags
+            let qualityTags = [];
+            if (v.highRes) qualityTags.push('2K resolution');
+            if (v.thinking) qualityTags.push('highly detailed');
+            if (v.textRender) qualityTags.push('with perfectly rendered text');
+            if (qualityTags.length) parts.push(qualityTags.join(', '));
+
+            return parts.join('. ') + '.';
+        }
+
+        function updateStats(prompt) {
+            const words = prompt.split(/\s+/).filter(w => w && w !== '...' && !w.startsWith('Please')).length;
+            const chars = prompt.length;
+            const v = getValues();
+
+            const fields = [v.subject, v.style, v.mood, v.lighting, v.composition, v.palette, v.details].filter(Boolean);
+            let quality = Math.round((fields.length / 7) * 70); // Base from fields
+
+            // Bonus for toggles
+            if (v.thinking) quality = Math.min(100, quality + 8);
+            if (v.highRes) quality = Math.min(100, quality + 7);
+            if (v.textRender) quality = Math.min(100, quality + 5);
+            if (v.details && v.details.length > 30) quality = Math.min(100, quality + 10); // Detailed descriptions bonus
+
+            wordCountEl.textContent = words;
+            charCountEl.textContent = chars;
+            qualityScoreEl.textContent = quality + '%';
+            qualityFill.style.width = quality + '%';
+
+            // Color based on quality
+            if (quality < 40) qualityFill.style.background = 'linear-gradient(90deg, #ff6b6b, #e17055)';
+            else if (quality < 70) qualityFill.style.background = 'linear-gradient(90deg, #ffd93d, #ff6b6b)';
+            else qualityFill.style.background = 'var(--gradient-main)';
+        }
+
+        function updateSuggestions(v) {
+            let tips = [];
+            if (!v.style && !v.mood) tips.push('💡 Add a style and mood for more specific results');
+            if (!v.lighting) tips.push('💡 Lighting makes a huge difference — try "Golden Hour" or "Cinematic"');
+            if (!v.composition) tips.push('💡 Pick a composition to control framing');
+            if (v.details && v.details.length < 20) tips.push('💡 Expand your details for richer prompts');
+            if (!v.highRes && v.style === 'Photorealistic') tips.push('💡 Enable 2K resolution for photorealistic output');
+
+            suggestionsEl.textContent = tips.length ? tips[0] : (v.subject ? '✅ Looking great! Copy and paste into ChatGPT.' : '');
+        }
+
+        function esc(s) {
+            const d = document.createElement('div');
+            d.textContent = s;
+            return d.innerHTML;
+        }
+
+        // Events
+        [subjectEl, detailsEl].forEach(el => el.addEventListener('input', update));
+        [styleEl, moodEl, lightingEl, compositionEl, paletteEl].forEach(el => el.addEventListener('change', update));
+        [thinkingEl, textRenderEl, highResEl].forEach(el => el.addEventListener('change', update));
+
+        // Remove active template when user edits manually
+        subjectEl.addEventListener('input', () => {
+            activeTemplate = null;
+            document.querySelectorAll('.template-card').forEach(c => c.classList.remove('active'));
+        });
+
+        copyBtn.addEventListener('click', () => {
+            const text = outputEl.textContent;
+            if (!text || text.startsWith('Please')) return;
+            navigator.clipboard.writeText(text).then(() => {
+                copyBtn.textContent = '✅ Copied!';
+                setTimeout(() => copyBtn.textContent = '📋 Copy Prompt', 2000);
+            });
+        });
+
+        resetBtn.addEventListener('click', () => {
+            [subjectEl, detailsEl].forEach(el => el.value = '');
+            [styleEl, moodEl, lightingEl, compositionEl, paletteEl].forEach(el => el.selectedIndex = 0);
+            [thinkingEl, textRenderEl, highResEl].forEach(el => el.checked = false);
+            activeTemplate = null;
+            document.querySelectorAll('.template-card').forEach(c => c.classList.remove('active'));
+            update();
+        });
+
+        tipsToggle.addEventListener('click', () => {
+            tipsToggle.classList.toggle('open');
+            tipsBody.classList.toggle('open');
+        });
+
+        // Initialize
+        update();
+    </script>
+</body>
+</html>
